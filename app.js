@@ -1,6 +1,8 @@
 // =========================================================
 // DATA AWAL SESUAI VARIABEL FIGMA (POS - Synchronized)
 // =========================================================
+const STORAGE_KEY = 'toko_berkah_pos_v2';
+
 const DEFAULT_STATE = {
   cashier: {
     id: 'davina',
@@ -10,11 +12,11 @@ const DEFAULT_STATE = {
     avatar: 'D'
   },
   products: [
-    { id: 0, sku: 'PK-01', name: 'Kacang asin', price: 35000, stock: 42, emoji: '🥜' },
-    { id: 1, sku: 'PK-02', name: 'Ubi ungu', price: 40000, stock: 5, emoji: '🍠' },
-    { id: 2, sku: 'PC-03', name: 'Kacang telor', price: 38000, stock: 18, emoji: '🥚' },
-    { id: 3, sku: 'PG-04', name: 'Kripik talas', price: 45000, stock: 0, emoji: '🥔' },
-    { id: 4, sku: 'PM-05', name: 'Pisang coklat', price: 35000, stock: 24, emoji: '🍌' }
+    { id: 0, sku: 'PK-01', name: 'Kacang asin', price: 35000, stock: 42, image: 'images/kacang-asin.jpeg' },
+    { id: 1, sku: 'PK-02', name: 'Ubi ungu', price: 40000, stock: 5, image: 'images/ubi-ungu.jpeg' },
+    { id: 2, sku: 'PC-03', name: 'Kacang telor', price: 38000, stock: 18, image: 'images/kacang-telor.jpeg' },
+    { id: 3, sku: 'PG-04', name: 'Kripik talas', price: 45000, stock: 0, image: 'images/kripik-talas.jpeg' },
+    { id: 4, sku: 'PM-05', name: 'Pisang coklat', price: 35000, stock: 24, image: 'images/pisang-coklat.jpeg' }
   ],
   stats: {
     soldCount: 86,
@@ -28,7 +30,7 @@ const DEFAULT_STATE = {
 };
 
 // State Aplikasi
-let state = JSON.parse(localStorage.getItem('toko_berkah_pos_v1')) || JSON.parse(JSON.stringify(DEFAULT_STATE));
+let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(JSON.stringify(DEFAULT_STATE));
 let selectedLoginCashier = 'davina';
 let currentScreen = 'login';
 let stockFilter = 'all';
@@ -48,7 +50,7 @@ let keypadBuffer = '150000';
 // HELPER FORMAT & STORAGE
 // =========================================================
 function saveState() {
-  localStorage.setItem('toko_berkah_pos_v1', JSON.stringify(state));
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
 
 function formatRupiah(angka) {
@@ -63,6 +65,10 @@ function getStockStatus(stock) {
     return { label: 'Menipis', badgeClass: 'bg-amber-100 text-amber-800', isLow: true };
   }
   return { label: 'Tersedia', badgeClass: 'bg-emerald-100 text-emerald-700', isLow: false };
+}
+
+function renderProductImage(prod, extraClass = 'w-10 h-10 rounded-lg object-cover') {
+  return `<img src="${prod.image}" alt="${prod.name}" class="${extraClass}" />`;
 }
 
 // =========================================================
@@ -177,7 +183,7 @@ function renderHome() {
       return `
         <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#FDF8F3] border border-[#EAD9C9]">
           <div class="flex items-center gap-2.5">
-            <span class="text-lg">${p.emoji}</span>
+            ${renderProductImage(p, 'w-9 h-9 rounded-lg object-cover shrink-0')}
             <div>
               <p class="text-xs font-bold text-[#2C1A0E]">${p.name}</p>
               <p class="text-[11px] text-[#856D5B]">${p.sku} • ${p.stock} kotak</p>
@@ -231,8 +237,8 @@ function renderStockList() {
     return `
       <div class="card-surface p-3.5 flex items-center justify-between">
         <div class="flex items-center gap-3">
-          <div class="w-12 h-12 rounded-xl bg-[#F3E2D2] flex items-center justify-center text-xl">
-            ${p.emoji}
+          <div class="w-12 h-12 rounded-xl bg-[#F3E2D2] overflow-hidden shrink-0">
+            ${renderProductImage(p, 'w-full h-full object-cover')}
           </div>
           <div>
             <div class="flex items-center gap-2">
@@ -263,7 +269,7 @@ function openStockInForProduct(productId) {
 // =========================================================
 function renderStockIn() {
   const prod = state.products.find(p => p.id === stockInProductId) || state.products[1];
-  document.getElementById('stockin-prod-emoji').textContent = prod.emoji;
+  document.getElementById('stockin-prod-emoji').innerHTML = renderProductImage(prod, 'w-10 h-10 rounded-lg object-cover');
   document.getElementById('stockin-prod-name').textContent = prod.name;
   document.getElementById('stockin-prod-sku').textContent = `Kode SKU: ${prod.sku}`;
   document.getElementById('stockin-current-stock').textContent = `${prod.stock} kotak`;
@@ -278,7 +284,10 @@ function renderStockIn() {
   modalList.innerHTML = state.products.map(p => `
     <button onclick="selectStockInProduct(${p.id})"
       class="w-full p-3 rounded-xl bg-[#F3E2D2] hover:bg-[#E7D0BA] text-left flex items-center justify-between">
-      <span class="font-bold text-xs text-[#2C1A0E]">${p.emoji} ${p.name}</span>
+      <div class="flex items-center gap-2.5">
+        ${renderProductImage(p, 'w-8 h-8 rounded-lg object-cover')}
+        <span class="font-bold text-xs text-[#2C1A0E]">${p.name}</span>
+      </div>
       <span class="text-[11px] text-[#856D5B]">Sisa: ${p.stock} kotak</span>
     </button>
   `).join('');
@@ -329,8 +338,8 @@ function renderPOS() {
             <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#F3E2D2] text-[#6D3B14]">${p.sku}</span>
             <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${st.badgeClass}">${st.label}</span>
           </div>
-          <div class="h-16 rounded-xl bg-[#FDF8F3] flex items-center justify-center text-3xl mb-2">
-            ${p.emoji}
+          <div class="h-24 rounded-xl bg-[#FDF8F3] overflow-hidden mb-2">
+            ${renderProductImage(p, 'w-full h-full object-cover')}
           </div>
           <h3 class="font-bold text-xs text-[#2C1A0E]">${p.name}</h3>
           <p class="font-extrabold text-sm text-[#6D3B14] mt-0.5">${formatRupiah(p.price)}</p>
@@ -365,7 +374,10 @@ function renderPOS() {
   quickList.innerHTML = state.products.map(p => `
     <button onclick="quickAddFromModal(${p.id})" ${p.stock <= 0 ? 'disabled' : ''}
       class="w-full p-3 rounded-xl bg-[#F3E2D2] disabled:opacity-40 text-left flex items-center justify-between">
-      <span class="font-bold text-xs text-[#2C1A0E]">${p.emoji} ${p.name}</span>
+      <div class="flex items-center gap-2.5">
+        ${renderProductImage(p, 'w-8 h-8 rounded-lg object-cover')}
+        <span class="font-bold text-xs text-[#2C1A0E]">${p.name}</span>
+      </div>
       <span class="text-[11px] font-bold text-[#6D3B14]">${p.stock > 0 ? formatRupiah(p.price) : 'Habis'}</span>
     </button>
   `).join('');
@@ -564,7 +576,7 @@ function closeModalOnBackdrop(event, id) {
 }
 
 function resetDemoData() {
-  localStorage.removeItem('toko_berkah_pos_v1');
+  localStorage.removeItem(STORAGE_KEY);
   state = JSON.parse(JSON.stringify(DEFAULT_STATE));
   cart = { 1: 2, 0: 1 };
   alert('Data berhasil di-reset ke kondisi awal variabel Figma!');
