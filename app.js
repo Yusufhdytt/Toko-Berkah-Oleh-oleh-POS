@@ -12,11 +12,11 @@ const DEFAULT_STATE = {
     avatar: 'D'
   },
   products: [
-    { id: 0, sku: 'PK-01', name: 'Kacang asin', price: 35000, stock: 42, image: 'images/kacang-asin.jpeg' },
-    { id: 1, sku: 'PK-02', name: 'Ubi ungu', price: 40000, stock: 5, image: 'images/ubi-ungu.jpeg' },
-    { id: 2, sku: 'PC-03', name: 'Kacang telor', price: 38000, stock: 18, image: 'images/kacang-telor.jpeg' },
-    { id: 3, sku: 'PG-04', name: 'Kripik talas', price: 45000, stock: 0, image: 'images/kripik-talas.jpeg' },
-    { id: 4, sku: 'PM-05', name: 'Pisang coklat', price: 35000, stock: 24, image: 'images/pisang-coklat.jpeg' }
+    { id: 0, sku: 'PK-01', name: 'Kacang asin', price: 35000, stock: 42, image: 'kacang-asin.jpeg' },
+    { id: 1, sku: 'PK-02', name: 'Ubi ungu', price: 40000, stock: 5, image: 'ubi-ungu.jpeg' },
+    { id: 2, sku: 'PC-03', name: 'Kacang telor', price: 38000, stock: 18, image: 'kacang-telor.jpeg' },
+    { id: 3, sku: 'PG-04', name: 'Kripik talas', price: 45000, stock: 0, image: 'kripik-talas.jpeg' },
+    { id: 4, sku: 'PM-05', name: 'Pisang coklat', price: 35000, stock: 24, image: 'pisang-coklat.jpeg' }
   ],
   stats: {
     soldCount: 86,
